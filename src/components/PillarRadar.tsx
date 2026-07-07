@@ -16,7 +16,7 @@ import type { RadarDatum } from "@/modules/report/radar";
  */
 export function PillarRadar({ data }: { data: RadarDatum[] }) {
   return (
-    <div className="h-72 w-full">
+    <div className="h-72 w-full lg:h-80">
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} outerRadius="70%">
           <defs>

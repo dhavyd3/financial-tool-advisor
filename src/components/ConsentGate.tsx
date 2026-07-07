@@ -18,7 +18,7 @@ export function ConsentGate({ onAccept }: { onAccept: () => void }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="mx-auto w-full max-w-md py-10"
+      className="mx-auto w-full max-w-md py-10 md:max-w-lg"
     >
       <GlassPanel strong className="p-6">
         <h2 className="font-display text-xl font-semibold">

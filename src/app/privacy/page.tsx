@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-lg px-5 py-8">
+    <main className="mx-auto w-full max-w-lg px-5 py-8 md:max-w-2xl lg:max-w-3xl">
       <header className="mb-6 flex items-center justify-between">
         <Link href="/">
           <Wordmark size="sm" />

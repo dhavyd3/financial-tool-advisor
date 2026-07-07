@@ -147,7 +147,7 @@ export function AssessmentClient({ template }: { template: Template }) {
   const answered = Object.keys(answersRef.current).length;
 
   return (
-    <main className="mx-auto flex h-[100dvh] w-full max-w-lg flex-col px-4">
+    <main className="mx-auto flex h-[100dvh] w-full max-w-lg flex-col px-4 md:my-[6vh] md:h-[88vh] md:max-w-xl md:rounded-3xl md:border md:border-hairline md:bg-white/[0.035] md:px-6 md:shadow-glass md:backdrop-blur-glass lg:max-w-2xl">
       <header className="flex items-center justify-between py-4">
         <Wordmark size="sm" />
         {phase === "chat" && (

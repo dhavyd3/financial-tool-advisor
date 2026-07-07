@@ -80,7 +80,7 @@ export default async function ReportPage({
   const shareText = `${template.copy.shareBody} My score: ${assessment.totalScore}/100 (${zone.name}).`;
 
   return (
-    <main className="mx-auto w-full max-w-lg px-5 pb-16">
+    <main className="mx-auto w-full max-w-lg px-5 pb-16 md:max-w-2xl md:px-8 lg:max-w-6xl">
       <header className="flex items-center justify-between py-6">
         <Link href="/">
           <Wordmark size="sm" />
@@ -90,53 +90,68 @@ export default async function ReportPage({
         </Link>
       </header>
 
-      {/* Score reveal */}
-      <section className="pt-2 text-center">
-        <p className="mb-1 text-sm text-muted">{template.copy.reportHeadline}</p>
-        <ScoreReveal
-          score={assessment.totalScore}
-          zoneName={zone.name}
-          zoneColor={zone.color}
-        />
-        <p className="mx-auto mt-4 max-w-sm text-[14px] leading-relaxed text-muted">
-          {zone.message}
-        </p>
-      </section>
+      {/* On laptop: two columns — visuals (score + radar) | plan + share.
+          On phone/tablet: a single stacked column. */}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+        {/* Left column: the visuals */}
+        <div>
+          {/* Score reveal */}
+          <section className="pt-2 text-center">
+            <p className="mb-1 text-sm text-muted">
+              {template.copy.reportHeadline}
+            </p>
+            <ScoreReveal
+              score={assessment.totalScore}
+              zoneName={zone.name}
+              zoneColor={zone.color}
+            />
+            <p className="mx-auto mt-4 max-w-sm text-[14px] leading-relaxed text-muted">
+              {zone.message}
+            </p>
+          </section>
 
-      {/* Radar */}
-      <section className="mt-8">
-        <GlassPanel className="p-4 pt-6">
-          <h2 className="mb-1 px-2 font-display text-lg font-semibold">
-            Your five pillars
-          </h2>
-          <PillarRadar data={radar} />
-        </GlassPanel>
-      </section>
-
-      {/* AI / template plan */}
-      <section className="mt-8">
-        <PlanSection assessmentId={assessment.id} intro={template.copy.planIntro} />
-      </section>
-
-      {/* Share */}
-      <section className="mt-10">
-        <h2 className="mb-3 font-display text-lg font-semibold">
-          Share your Report Card
-        </h2>
-        <div className="mb-4">
-          <ScoreCard
-            score={assessment.totalScore}
-            zoneName={zone.name}
-            zoneColor={zone.color}
-            pillars={pillars}
-          />
+          {/* Radar */}
+          <section className="mt-8">
+            <GlassPanel className="p-4 pt-6">
+              <h2 className="mb-1 px-2 font-display text-lg font-semibold">
+                Your five pillars
+              </h2>
+              <PillarRadar data={radar} />
+            </GlassPanel>
+          </section>
         </div>
-        <ShareBar
-          url={shareUrl}
-          text={shareText}
-          title={template.copy.shareTitle}
-        />
-      </section>
+
+        {/* Right column: plan + shareable card */}
+        <div className="mt-8 lg:mt-2">
+          {/* AI / template plan */}
+          <section>
+            <PlanSection
+              assessmentId={assessment.id}
+              intro={template.copy.planIntro}
+            />
+          </section>
+
+          {/* Share */}
+          <section className="mt-10">
+            <h2 className="mb-3 font-display text-lg font-semibold">
+              Share your Report Card
+            </h2>
+            <div className="mb-4">
+              <ScoreCard
+                score={assessment.totalScore}
+                zoneName={zone.name}
+                zoneColor={zone.color}
+                pillars={pillars}
+              />
+            </div>
+            <ShareBar
+              url={shareUrl}
+              text={shareText}
+              title={template.copy.shareTitle}
+            />
+          </section>
+        </div>
+      </div>
 
       <div className="mt-10 text-center">
         <Link href="/assess" className="text-sm text-violet-soft underline">
