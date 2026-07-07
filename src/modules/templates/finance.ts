@@ -1,0 +1,238 @@
+import type { Template } from "./schema";
+
+/**
+ * ============================================================================
+ * DEFAULT FINANCE TEMPLATE
+ * ============================================================================
+ * This is data, not logic. The engine never imports it directly — it is seeded
+ * into the repository and loaded by id. Duplicate of this object also lives in
+ * supabase/seed.sql (as jsonb) so the Supabase path ships the same default.
+ *
+ * To add a sector: copy this file, change ids/copy/points, keep 5 pillars that
+ * sum to 100, and register it in the loader. Nothing in scoring/ changes.
+ * ============================================================================
+ */
+export const financeTemplate: Template = {
+  id: "finance-v1",
+  name: "Financial Health Check",
+  sector: "finance",
+  version: 1,
+  intro: {
+    title: "Let's check your Financial Health",
+    subtitle: "5 quick questions. About 60 seconds. Free, private, no sign-up.",
+  },
+
+  // Five pillars, each worth up to 20 points => 0..100.
+  pillars: [
+    {
+      id: "savings",
+      name: "Savings",
+      description: "Your emergency buffer and habit of setting money aside.",
+      max: 20,
+    },
+    {
+      id: "debt",
+      name: "Debt",
+      description: "How manageable your loans and borrowing are.",
+      max: 20,
+    },
+    {
+      id: "protection",
+      name: "Protection",
+      description: "Insurance and cover that shields your family from shocks.",
+      max: 20,
+    },
+    {
+      id: "planning",
+      name: "Planning",
+      description: "Clear goals and a plan to reach them.",
+      max: 20,
+    },
+    {
+      id: "income",
+      name: "Income",
+      description: "How stable and how fast-growing your income is.",
+      max: 20,
+    },
+  ],
+
+  // One question per pillar. Points per option are within that pillar's 0..20.
+  questions: [
+    {
+      id: "q_savings",
+      pillarId: "savings",
+      prompt:
+        "If your income stopped today, how long could your savings cover your essentials?",
+      typingMs: 900,
+      options: [
+        { id: "s0", label: "Less than a month", points: 0 },
+        { id: "s1", label: "1–3 months", points: 8 },
+        { id: "s2", label: "3–6 months", points: 15 },
+        { id: "s3", label: "More than 6 months", points: 20 },
+      ],
+      reactions: [
+        {
+          maxPoints: 0,
+          text: "Living month to month is tough — and you're not alone here. Even a small buffer changes everything. Let's keep going.",
+        },
+        {
+          maxPoints: 8,
+          text: "You've already got a cushion — that's a real head start. Let's build on it.",
+        },
+        {
+          maxPoints: 15,
+          text: "A solid buffer. You're ahead of most people. 👏",
+        },
+        {
+          maxPoints: 20,
+          text: "Six months or more — that's genuine financial resilience.",
+        },
+      ],
+    },
+    {
+      id: "q_debt",
+      pillarId: "debt",
+      prompt:
+        "How would you describe your current debts — loans, mobile-money borrowing, credit?",
+      typingMs: 800,
+      options: [
+        { id: "d0", label: "Struggling to keep up", points: 0 },
+        { id: "d1", label: "Manageable but heavy", points: 8 },
+        { id: "d2", label: "Comfortably under control", points: 15 },
+        { id: "d3", label: "Little to no debt", points: 20 },
+      ],
+      reactions: [
+        {
+          maxPoints: 0,
+          text: "Debt pressure is stressful. Naming it is the first step — we'll turn this into a plan.",
+        },
+        {
+          maxPoints: 8,
+          text: "Heavy but manageable. Small moves here free up real breathing room.",
+        },
+        {
+          maxPoints: 15,
+          text: "Debt under control — that keeps your options open.",
+        },
+        { maxPoints: 20, text: "Debt-light. That's a powerful position to grow from." },
+      ],
+    },
+    {
+      id: "q_protection",
+      pillarId: "protection",
+      prompt: "What do you have in place to protect your family financially?",
+      typingMs: 850,
+      options: [
+        { id: "p0", label: "Nothing yet", points: 0 },
+        { id: "p1", label: "A SACCO or health scheme", points: 8 },
+        { id: "p2", label: "Health cover + one insurance", points: 15 },
+        { id: "p3", label: "Life + health + savings cover", points: 20 },
+      ],
+      reactions: [
+        {
+          maxPoints: 0,
+          text: "No cover yet is a common gap — and the one that hurts most when life surprises us.",
+        },
+        {
+          maxPoints: 8,
+          text: "A scheme in place is a real start. One more layer goes a long way.",
+        },
+        { maxPoints: 15, text: "Good protection. Your family has a real safety net." },
+        {
+          maxPoints: 20,
+          text: "Fully covered — life, health and savings. Excellent.",
+        },
+      ],
+    },
+    {
+      id: "q_planning",
+      pillarId: "planning",
+      prompt: "Do you have clear financial goals and a plan to reach them?",
+      typingMs: 800,
+      options: [
+        { id: "pl0", label: "No plan at all", points: 0 },
+        { id: "pl1", label: "Goals in my head", points: 8 },
+        { id: "pl2", label: "Written-down goals", points: 15 },
+        { id: "pl3", label: "Goals + a plan I track", points: 20 },
+      ],
+      reactions: [
+        {
+          maxPoints: 0,
+          text: "No plan yet just means room to grow. A first goal is easier than it sounds.",
+        },
+        {
+          maxPoints: 8,
+          text: "Goals in your head count — writing them down is the multiplier.",
+        },
+        { maxPoints: 15, text: "Written goals — you're steering, not drifting." },
+        { maxPoints: 20, text: "Goals plus tracking. That's how wealth compounds." },
+      ],
+    },
+    {
+      id: "q_income",
+      pillarId: "income",
+      prompt: "How stable — and how fast-growing — is your income?",
+      typingMs: 850,
+      options: [
+        { id: "i0", label: "Irregular / unstable", points: 0 },
+        { id: "i1", label: "Stable but flat", points: 10 },
+        { id: "i2", label: "Stable and slowly growing", points: 15 },
+        { id: "i3", label: "Multiple growing streams", points: 20 },
+      ],
+      reactions: [
+        {
+          maxPoints: 0,
+          text: "Irregular income makes everything harder to plan — smoothing it is a real lever.",
+        },
+        {
+          maxPoints: 10,
+          text: "Stable income is a strong base. Now let's help it grow.",
+        },
+        { maxPoints: 15, text: "Stable and growing — momentum is on your side." },
+        {
+          maxPoints: 20,
+          text: "Multiple growing streams. That's resilience and upside together.",
+        },
+      ],
+    },
+  ],
+
+  zones: [
+    {
+      id: "risk",
+      name: "At Risk",
+      min: 0,
+      max: 39,
+      color: "#F87171",
+      message:
+        "You're carrying real financial risk right now. The good news: a few focused moves can steady things fast. Your plan below starts with the highest-impact one.",
+    },
+    {
+      id: "building",
+      name: "Building",
+      min: 40,
+      max: 74,
+      color: "#FBBF24",
+      message:
+        "You're building a real foundation. A couple of targeted upgrades will move you into the strong zone within a year.",
+    },
+    {
+      id: "strong",
+      name: "Strong",
+      min: 75,
+      max: 100,
+      color: "#34D399",
+      message:
+        "You're financially strong. Now it's about protecting and compounding what you've built — your plan focuses on the last gaps.",
+    },
+  ],
+
+  copy: {
+    shareTitle: "My Financial Health Score",
+    shareBody:
+      "I just scored my Financial Health with WealthConnect. Check yours free in 60 seconds 👇",
+    reportHeadline: "Your Financial Health Score",
+    planIntro:
+      "A focused 12-month plan, built from your five pillars — starting with your biggest gap.",
+  },
+};

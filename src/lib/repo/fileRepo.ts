@@ -1,0 +1,157 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { nanoid } from "nanoid";
+import { getBundledFinanceTemplate } from "@/modules/templates/loader";
+import { generateReferralCode } from "@/modules/referral/attribution";
+import type {
+  AssessmentRecord,
+  CreateAssessmentInput,
+  ReferralRecord,
+  Repository,
+  TemplateRecord,
+} from "./types";
+
+/**
+ * ============================================================================
+ * FILE-BACKED REPOSITORY (zero-config default)
+ * ============================================================================
+ * Persists everything to JSON files under WC_DATA_DIR (default .data/). This is
+ * why the app runs end-to-end with `npm install && npm run dev` and no Docker,
+ * no Supabase, no keys. Data survives restarts. Writes are serialized through a
+ * tiny in-process queue and made atomic via write-temp-then-rename.
+ * ============================================================================
+ */
+
+const DATA_DIR = path.resolve(
+  process.cwd(),
+  process.env.WC_DATA_DIR || ".data",
+);
+const TEMPLATES_FILE = path.join(DATA_DIR, "templates.json");
+const ASSESSMENTS_FILE = path.join(DATA_DIR, "assessments.json");
+const REFERRALS_FILE = path.join(DATA_DIR, "referrals.json");
+
+// Serialize all mutations so concurrent requests can't clobber each other.
+let writeChain: Promise<unknown> = Promise.resolve();
+function withLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = writeChain.then(fn, fn);
+  writeChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+async function ensureDir(): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+}
+
+async function readJson<T>(file: string, fallback: T): Promise<T> {
+  try {
+    const raw = await fs.readFile(file, "utf8");
+    return JSON.parse(raw) as T;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return fallback;
+    throw err;
+  }
+}
+
+async function writeJson(file: string, data: unknown): Promise<void> {
+  await ensureDir();
+  const tmp = `${file}.${nanoid(6)}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(data, null, 2), "utf8");
+  await fs.rename(tmp, file);
+}
+
+/** Seed the default finance template into templates.json on first use. */
+async function ensureSeeded(): Promise<TemplateRecord[]> {
+  const existing = await readJson<TemplateRecord[]>(TEMPLATES_FILE, []);
+  if (existing.length > 0) return existing;
+
+  const config = getBundledFinanceTemplate();
+  const seeded: TemplateRecord[] = [
+    { id: config.id, name: config.name, sector: config.sector, config },
+  ];
+  await writeJson(TEMPLATES_FILE, seeded);
+  return seeded;
+}
+
+export class FileRepository implements Repository {
+  async getDefaultTemplate(): Promise<TemplateRecord> {
+    const templates = await ensureSeeded();
+    const finance = templates.find((t) => t.sector === "finance");
+    return finance ?? templates[0];
+  }
+
+  async getTemplate(id: string): Promise<TemplateRecord | null> {
+    const templates = await ensureSeeded();
+    return templates.find((t) => t.id === id) ?? null;
+  }
+
+  async createAssessment(
+    input: CreateAssessmentInput,
+  ): Promise<AssessmentRecord> {
+    return withLock(async () => {
+      const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
+      const record: AssessmentRecord = {
+        id: nanoid(12),
+        ...input,
+        createdAt: new Date().toISOString(),
+      };
+      all.push(record);
+      await writeJson(ASSESSMENTS_FILE, all);
+      return record;
+    });
+  }
+
+  async getAssessment(id: string): Promise<AssessmentRecord | null> {
+    const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
+    return all.find((a) => a.id === id) ?? null;
+  }
+
+  async createReferral(assessmentId: string): Promise<ReferralRecord> {
+    return withLock(async () => {
+      const all = await readJson<ReferralRecord[]>(REFERRALS_FILE, []);
+
+      // Reuse the existing referral if this assessment already has one.
+      const owned = all.find((r) => r.assessmentId === assessmentId);
+      if (owned) return owned;
+
+      // Generate a collision-free code.
+      let code = generateReferralCode();
+      while (all.some((r) => r.code === code)) code = generateReferralCode();
+
+      const record: ReferralRecord = {
+        id: nanoid(12),
+        code,
+        assessmentId,
+        createdAt: new Date().toISOString(),
+        clickCount: 0,
+      };
+      all.push(record);
+      await writeJson(REFERRALS_FILE, all);
+      return record;
+    });
+  }
+
+  async getReferralByCode(code: string): Promise<ReferralRecord | null> {
+    const all = await readJson<ReferralRecord[]>(REFERRALS_FILE, []);
+    return all.find((r) => r.code === code) ?? null;
+  }
+
+  async getReferralByAssessment(
+    assessmentId: string,
+  ): Promise<ReferralRecord | null> {
+    const all = await readJson<ReferralRecord[]>(REFERRALS_FILE, []);
+    return all.find((r) => r.assessmentId === assessmentId) ?? null;
+  }
+
+  async incrementReferralClick(code: string): Promise<void> {
+    await withLock(async () => {
+      const all = await readJson<ReferralRecord[]>(REFERRALS_FILE, []);
+      const ref = all.find((r) => r.code === code);
+      if (!ref) return;
+      ref.clickCount += 1;
+      await writeJson(REFERRALS_FILE, all);
+    });
+  }
+}
