@@ -29,6 +29,7 @@ export function getRepo(): Repository {
 export type { Repository } from "./types";
 export type {
   AssessmentRecord,
+  AssessmentOutcome,
   ReferralRecord,
   TemplateRecord,
   CreateAssessmentInput,

@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { generateReferralCode } from "@/modules/referral/attribution";
 import type { Template } from "@/modules/templates/schema";
 import type {
+  AssessmentOutcome,
   AssessmentRecord,
   CreateAssessmentInput,
   ReferralRecord,
@@ -37,6 +38,13 @@ interface AssessmentRow {
   referred_by: string | null;
   created_at: string;
   consent_at: string;
+  // Added with the contact/leads migration; optional here so the mapper tolerates
+  // rows read from a DB that predates the columns.
+  outcome?: string | null;
+  full_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  contact_consent_at?: string | null;
 }
 interface ReferralRow {
   id: string;
@@ -49,6 +57,9 @@ interface ReferralRow {
 function toTemplate(r: TemplateRow): TemplateRecord {
   return { id: r.id, name: r.name, sector: r.sector, config: r.config };
 }
+function toOutcome(v: string | null | undefined): AssessmentOutcome {
+  return v === "lead" || v === "declined" ? v : "pending";
+}
 function toAssessment(r: AssessmentRow): AssessmentRecord {
   return {
     id: r.id,
@@ -60,6 +71,11 @@ function toAssessment(r: AssessmentRow): AssessmentRecord {
     referredBy: r.referred_by,
     createdAt: r.created_at,
     consentAt: r.consent_at,
+    outcome: toOutcome(r.outcome),
+    fullName: r.full_name ?? null,
+    phone: r.phone ?? null,
+    email: r.email ?? null,
+    contactConsentAt: r.contact_consent_at ?? null,
   };
 }
 function toReferral(r: ReferralRow): ReferralRecord {
@@ -118,6 +134,11 @@ export class SupabaseRepository implements Repository {
         zone: input.zone,
         referred_by: input.referredBy,
         consent_at: input.consentAt,
+        outcome: input.outcome ?? "pending",
+        full_name: input.fullName ?? null,
+        phone: input.phone ?? null,
+        email: input.email ?? null,
+        contact_consent_at: input.contactConsentAt ?? null,
       })
       .select("*")
       .single();
@@ -133,6 +154,15 @@ export class SupabaseRepository implements Repository {
       .maybeSingle();
     if (error) throw error;
     return data ? toAssessment(data as AssessmentRow) : null;
+  }
+
+  async listAssessments(): Promise<AssessmentRecord[]> {
+    const { data, error } = await this.db
+      .from("assessments")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data as AssessmentRow[]).map(toAssessment);
   }
 
   async createReferral(assessmentId: string): Promise<ReferralRecord> {

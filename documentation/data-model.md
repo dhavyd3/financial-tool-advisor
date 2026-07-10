@@ -14,17 +14,35 @@ repo mirrors the same records as JSON under `.data/`.
 
 ## `assessments`
 
-| Column          | Type        | Notes                                                     |
-| --------------- | ----------- | --------------------------------------------------------- |
-| `id`            | uuid PK     | `gen_random_uuid()` (file store uses a nanoid).           |
-| `template_id`   | text FK     | → `templates.id`                                          |
-| `answers`       | jsonb       | `{ questionId: optionId }`                                |
-| `pillar_scores` | jsonb       | `{ pillarId: 0..20 }` — computed server-side              |
-| `total_score`   | int         | 0..100                                                    |
-| `zone`          | text        | zone id (`risk` \| `building` \| `strong`)                |
-| `referred_by`   | text, null  | referral **code** that sent this user (or null)           |
-| `consent_at`    | timestamptz | when explicit consent was given (Uganda DPA 2019)         |
-| `created_at`    | timestamptz | default `now()`                                           |
+| Column               | Type        | Notes                                                     |
+| -------------------- | ----------- | --------------------------------------------------------- |
+| `id`                 | uuid PK     | `gen_random_uuid()` (file store uses a nanoid).           |
+| `template_id`        | text FK     | → `templates.id`                                          |
+| `answers`            | jsonb       | `{ questionId: optionId }`                                |
+| `pillar_scores`      | jsonb       | `{ pillarId: 0..20 }` — computed server-side              |
+| `total_score`        | int         | 0..100                                                    |
+| `zone`               | text        | zone id (`risk` \| `building` \| `strong`)                |
+| `referred_by`        | text, null  | referral **code** that sent this user (or null)           |
+| `consent_at`         | timestamptz | when explicit consent was given (Uganda DPA 2019)         |
+| `created_at`         | timestamptz | default `now()`                                           |
+| `outcome`            | text        | **lead category**: `pending` \| `lead` \| `declined` (default `pending`, CHECKed) |
+| `full_name`          | text, null  | contact name — **leads only**                             |
+| `phone`              | text, null  | contact phone — **leads only**                            |
+| `email`              | text, null  | contact email — **leads only**                            |
+| `contact_consent_at` | timestamptz, null | when the user consented to be contacted (distinct from `consent_at`) |
+
+`outcome` is the **explicit** accepted-vs-refused flag, never inferred from
+whether the contact columns are filled:
+
+- `pending` — finished the quiz, hasn't answered the "improve?" step yet (the
+  default a record is created with today).
+- `lead` — asked to improve **and** left contact details (a marketing lead).
+- `declined` — saw the score and chose not to continue.
+
+The contact/outcome fields are OPTIONAL on create (`CreateAssessmentInput`), so
+the write path stays flexible: create as `pending` and update after the decision,
+or single-save with the outcome + contact together. Indexed on `outcome` for the
+dashboard's per-category filter.
 
 ## `referrals`
 

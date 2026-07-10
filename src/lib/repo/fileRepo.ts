@@ -62,6 +62,22 @@ async function writeJson(file: string, data: unknown): Promise<void> {
   await fs.rename(tmp, file);
 }
 
+/**
+ * Fill defaults for the contact/outcome fields on records written BEFORE those
+ * fields existed, so the file store honours the AssessmentRecord contract just
+ * like the Supabase mapper does. New records already carry them.
+ */
+function normalizeAssessment(r: AssessmentRecord): AssessmentRecord {
+  return {
+    ...r,
+    outcome: r.outcome ?? "pending",
+    fullName: r.fullName ?? null,
+    phone: r.phone ?? null,
+    email: r.email ?? null,
+    contactConsentAt: r.contactConsentAt ?? null,
+  };
+}
+
 /** Seed the default finance template into templates.json on first use. */
 async function ensureSeeded(): Promise<TemplateRecord[]> {
   const existing = await readJson<TemplateRecord[]>(TEMPLATES_FILE, []);
@@ -94,7 +110,20 @@ export class FileRepository implements Repository {
       const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
       const record: AssessmentRecord = {
         id: nanoid(12),
-        ...input,
+        templateId: input.templateId,
+        answers: input.answers,
+        pillarScores: input.pillarScores,
+        totalScore: input.totalScore,
+        zone: input.zone,
+        referredBy: input.referredBy,
+        consentAt: input.consentAt,
+        // Contact/outcome default to an anonymous "pending" record; the
+        // improve/contact step fills these in later.
+        outcome: input.outcome ?? "pending",
+        fullName: input.fullName ?? null,
+        phone: input.phone ?? null,
+        email: input.email ?? null,
+        contactConsentAt: input.contactConsentAt ?? null,
         createdAt: new Date().toISOString(),
       };
       all.push(record);
@@ -105,7 +134,16 @@ export class FileRepository implements Repository {
 
   async getAssessment(id: string): Promise<AssessmentRecord | null> {
     const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
-    return all.find((a) => a.id === id) ?? null;
+    const found = all.find((a) => a.id === id);
+    return found ? normalizeAssessment(found) : null;
+  }
+
+  async listAssessments(): Promise<AssessmentRecord[]> {
+    const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
+    // Newest first. createdAt is an ISO string, so lexical sort == chronological.
+    return [...all]
+      .map(normalizeAssessment)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   async createReferral(assessmentId: string): Promise<ReferralRecord> {

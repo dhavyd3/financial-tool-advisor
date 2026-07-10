@@ -29,8 +29,42 @@ create table if not exists public.assessments (
   zone          text not null,
   referred_by   text,                       -- referral code that sent this user
   consent_at    timestamptz not null,       -- Uganda DPA 2019: explicit consent
-  created_at    timestamptz not null default now()
+  created_at    timestamptz not null default now(),
+  -- Lead capture (added later). `outcome` is the explicit accepted/refused flag:
+  --   pending  = finished quiz, hasn't chosen yet
+  --   lead     = asked to improve + left contact details
+  --   declined = saw the score and stopped
+  outcome            text not null default 'pending'
+                     check (outcome in ('pending', 'lead', 'declined')),
+  full_name          text,                  -- contact details: leads only
+  phone              text,
+  email              text,
+  contact_consent_at timestamptz            -- consent to be contacted (distinct from consent_at)
 );
+
+-- Bring pre-existing databases (created before the lead-capture columns) up to
+-- date. No-ops on a fresh database created by the statement above.
+alter table public.assessments
+  add column if not exists outcome text not null default 'pending';
+alter table public.assessments
+  add column if not exists full_name text;
+alter table public.assessments
+  add column if not exists phone text;
+alter table public.assessments
+  add column if not exists email text;
+alter table public.assessments
+  add column if not exists contact_consent_at timestamptz;
+-- Add the outcome check constraint only if it isn't already present.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'assessments_outcome_check'
+  ) then
+    alter table public.assessments
+      add constraint assessments_outcome_check
+      check (outcome in ('pending', 'lead', 'declined'));
+  end if;
+end $$;
 
 -- The unique short link each assessment owns.
 create table if not exists public.referrals (
@@ -43,6 +77,8 @@ create table if not exists public.referrals (
 
 create index if not exists idx_assessments_referred_by
   on public.assessments (referred_by);
+create index if not exists idx_assessments_outcome
+  on public.assessments (outcome);
 create index if not exists idx_referrals_assessment
   on public.referrals (assessment_id);
 

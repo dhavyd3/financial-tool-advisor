@@ -20,6 +20,16 @@ export interface TemplateRecord {
   config: Template;
 }
 
+/**
+ * Which of the two lead categories a completed assessment falls into. This is
+ * the single, explicit source of truth for "accepted vs refused" — never inferred
+ * from whether the contact fields happen to be filled.
+ *  - "pending"  — finished the quiz, hasn't answered the "improve?" step yet
+ *  - "lead"     — asked to improve and left contact details (a marketing lead)
+ *  - "declined" — saw the score and chose not to continue
+ */
+export type AssessmentOutcome = "pending" | "lead" | "declined";
+
 export interface AssessmentRecord {
   id: string;
   templateId: string;
@@ -31,8 +41,17 @@ export interface AssessmentRecord {
   /** Referral code this assessment was attributed to, or null. */
   referredBy: string | null;
   createdAt: string;
-  /** When the user gave explicit consent (Uganda DPA 2019). */
+  /** When the user gave explicit consent to store answers (Uganda DPA 2019). */
   consentAt: string;
+
+  /** Lead category — see AssessmentOutcome. Defaults to "pending" on create. */
+  outcome: AssessmentOutcome;
+  /** Contact details — captured ONLY for leads (null for pending/declined). */
+  fullName: string | null;
+  phone: string | null;
+  email: string | null;
+  /** When the user consented to be contacted — distinct from `consentAt`. */
+  contactConsentAt: string | null;
 }
 
 export interface ReferralRecord {
@@ -52,6 +71,17 @@ export interface CreateAssessmentInput {
   zone: string;
   referredBy: string | null;
   consentAt: string;
+  /**
+   * Contact/outcome fields are OPTIONAL at creation. Today an assessment is
+   * created as "pending" when the quiz finishes; the improve/contact step (part
+   * of the assessment flow) later records the outcome + contact. They are also
+   * accepted here so a single-save flow can persist them at creation time.
+   */
+  outcome?: AssessmentOutcome;
+  fullName?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  contactConsentAt?: string | null;
 }
 
 export interface Repository {
@@ -60,6 +90,8 @@ export interface Repository {
 
   createAssessment(input: CreateAssessmentInput): Promise<AssessmentRecord>;
   getAssessment(id: string): Promise<AssessmentRecord | null>;
+  /** Every assessment, newest first — powers the private leads dashboard/export. */
+  listAssessments(): Promise<AssessmentRecord[]>;
 
   /** Mint the unique short link owned by a completed assessment. */
   createReferral(assessmentId: string): Promise<ReferralRecord>;
