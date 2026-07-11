@@ -8,6 +8,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { getRepo } from "@/lib/repo";
+import { requestBaseUrl } from "@/lib/appUrl";
 import { loadTemplate } from "@/modules/templates/loader";
 import { zoneById, toRadarData } from "@/modules/report/radar";
 import { zoneColorVar } from "@/lib/zoneColor";
@@ -23,8 +24,6 @@ import { ShareBar } from "@/components/ShareBar";
 import { ImproveGate } from "@/components/report/ImproveGate";
 
 export const runtime = "nodejs";
-
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 async function loadReport(id: string) {
   const repo = getRepo();
@@ -84,6 +83,9 @@ export default async function ReportPage({
     max: p.max,
   }));
 
+  // Absolute URL of the current deployment (localhost, Vercel preview, or
+  // production) so shared links are real, clickable https URLs — never localhost.
+  const appUrl = await requestBaseUrl();
   const shareUrl = referral
     ? `${appUrl}/s/${referral.code}`
     : `${appUrl}/assess`;

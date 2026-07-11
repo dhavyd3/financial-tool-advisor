@@ -3,11 +3,12 @@ import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import "./globals.css";
 import { archivo, figtree } from "@/theme/fonts";
+import { envBaseUrl } from "@/lib/appUrl";
 import { colorSchemeSelector } from "@/theme";
 import { AppTheme } from "@/components/providers/AppTheme";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+const appUrl = envBaseUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
