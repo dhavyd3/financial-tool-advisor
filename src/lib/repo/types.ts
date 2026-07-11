@@ -84,6 +84,15 @@ export interface CreateAssessmentInput {
   contactConsentAt?: string | null;
 }
 
+/** Contact details captured by the improve/contact step (all required). */
+export interface ContactDetails {
+  fullName: string;
+  phone: string;
+  email: string;
+  /** Server-set timestamp of the explicit contact consent. */
+  contactConsentAt: string;
+}
+
 export interface Repository {
   getDefaultTemplate(): Promise<TemplateRecord>;
   getTemplate(id: string): Promise<TemplateRecord | null>;
@@ -92,6 +101,14 @@ export interface Repository {
   getAssessment(id: string): Promise<AssessmentRecord | null>;
   /** Every assessment, newest first — powers the private leads dashboard/export. */
   listAssessments(): Promise<AssessmentRecord[]>;
+
+  /** Improve step, "yes": store contact details and flip outcome to "lead". */
+  attachContact(
+    id: string,
+    contact: ContactDetails,
+  ): Promise<AssessmentRecord | null>;
+  /** Improve step, "no": flip outcome to "declined" (contact fields stay null). */
+  markDeclined(id: string): Promise<AssessmentRecord | null>;
 
   /** Mint the unique short link owned by a completed assessment. */
   createReferral(assessmentId: string): Promise<ReferralRecord>;

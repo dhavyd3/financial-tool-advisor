@@ -4,6 +4,7 @@ import type { Template } from "@/modules/templates/schema";
 import type {
   AssessmentOutcome,
   AssessmentRecord,
+  ContactDetails,
   CreateAssessmentInput,
   ReferralRecord,
   Repository,
@@ -151,6 +152,43 @@ export class SupabaseRepository implements Repository {
       .from("assessments")
       .select("*")
       .eq("id", id)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? toAssessment(data as AssessmentRow) : null;
+  }
+
+  async attachContact(
+    id: string,
+    contact: ContactDetails,
+  ): Promise<AssessmentRecord | null> {
+    const { data, error } = await this.db
+      .from("assessments")
+      .update({
+        outcome: "lead",
+        full_name: contact.fullName,
+        phone: contact.phone,
+        email: contact.email,
+        contact_consent_at: contact.contactConsentAt,
+      })
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
+    if (error) throw error;
+    return data ? toAssessment(data as AssessmentRow) : null;
+  }
+
+  async markDeclined(id: string): Promise<AssessmentRecord | null> {
+    const { data, error } = await this.db
+      .from("assessments")
+      .update({
+        outcome: "declined",
+        full_name: null,
+        phone: null,
+        email: null,
+        contact_consent_at: null,
+      })
+      .eq("id", id)
+      .select("*")
       .maybeSingle();
     if (error) throw error;
     return data ? toAssessment(data as AssessmentRow) : null;

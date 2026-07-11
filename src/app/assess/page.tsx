@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getRepo } from "@/lib/repo";
-import { AssessmentClient } from "@/components/AssessmentClient";
+import { SiteNavbar } from "@/components/ui/SiteNavbar";
+import { AssessWizard } from "@/components/assessment/AssessWizard";
 
 export const metadata: Metadata = {
   title: "Financial Health Check",
@@ -11,5 +12,12 @@ export const metadata: Metadata = {
 // so nothing sensitive is needed on the client here.
 export default async function AssessPage() {
   const template = (await getRepo().getDefaultTemplate()).config;
-  return <AssessmentClient template={template} />;
+  return (
+    <>
+      <SiteNavbar cta={false} />
+      <main>
+        <AssessWizard template={template} />
+      </main>
+    </>
+  );
 }

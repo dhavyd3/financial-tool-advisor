@@ -1,7 +1,7 @@
 /* WealthConnect service worker — minimal app-shell cache for installability
  * and low-bandwidth resilience. Network-first for pages, cache-first for static
  * assets, offline fallback to the shell. Kept intentionally small. */
-const CACHE = "wc-shell-v1";
+const CACHE = "wc-shell-v2";
 const SHELL = ["/", "/assess", "/privacy", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -33,6 +33,9 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   // Never cache API responses or the dynamic OG image.
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/og/")) return;
+  // Let the browser stream videos directly — cached responses break Range
+  // requests (video seeking) and the advert is far too big for the shell cache.
+  if (url.pathname.endsWith(".mp4")) return;
 
   if (req.mode === "navigate") {
     // Network-first: fresh pages when online, shell when offline.

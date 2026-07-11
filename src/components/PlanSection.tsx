@@ -2,9 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import Avatar from "@mui/material/Avatar";
+import Chip from "@mui/material/Chip";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import { fetchPlan } from "@/modules/report/planClient";
 import type { ImprovementPlan } from "@/modules/report/plan";
-import { GlassPanel } from "./GlassPanel";
+import { GraphicsCard } from "@/components/ui/GraphicsCard";
 
 /**
  * Fetches + renders the improvement plan. Works identically whether the plan
@@ -32,24 +38,38 @@ export function PlanSection({
 
   return (
     <section>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-display text-lg font-semibold">Your 12-month plan</h2>
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "space-between", mb: 1 }}
+      >
+        <Typography variant="h5" component="h2">
+          Your 12-month plan
+        </Typography>
         {plan && (
-          <span className="rounded-full border border-hairline bg-white/5 px-2.5 py-0.5 text-[11px] text-muted">
-            {plan.source === "ai" ? "Personalised" : "Your plan"}
-          </span>
+          <Chip
+            variant="outlined"
+            label={plan.source === "ai" ? "Personalised" : "Your plan"}
+            slotProps={{
+              label: { sx: { py: 0.25, px: 1.25, typography: "caption", color: "text.secondary" } },
+            }}
+            sx={{ bgcolor: "grey.100" }}
+          />
         )}
-      </div>
-      <p className="mb-4 text-[13px] leading-relaxed text-muted">{intro}</p>
+      </Stack>
+      <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
+        {intro}
+      </Typography>
 
       {!plan && !failed && <PlanSkeleton />}
       {failed && (
-        <GlassPanel className="p-4 text-sm text-muted">
-          We couldn&apos;t load your plan just now. Refresh to try again.
-        </GlassPanel>
+        <GraphicsCard sx={{ p: 2.5 }}>
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
+            We couldn&apos;t load your plan just now. Refresh to try again.
+          </Typography>
+        </GraphicsCard>
       )}
 
-      <div className="space-y-3">
+      <Stack sx={{ gap: 1.5 }}>
         {plan?.steps.map((step, i) => (
           <motion.div
             key={i}
@@ -57,38 +77,41 @@ export function PlanSection({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: i * 0.12 }}
           >
-            <GlassPanel className="flex gap-4 p-4">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-grad font-display text-sm font-bold text-ink">
-                {i + 1}
-              </div>
-              <div>
-                <p className="font-display text-[15px] font-medium text-ink">
-                  {step.title}
-                </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">
-                  {step.detail}
-                </p>
-              </div>
-            </GlassPanel>
+            <GraphicsCard sx={{ p: 2.5 }}>
+              <Stack direction="row" sx={{ gap: 2 }}>
+                <Avatar
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    bgcolor: "primary.main",
+                    color: "primary.contrastText",
+                    fontSize: 14,
+                    fontWeight: 700,
+                  }}
+                >
+                  {i + 1}
+                </Avatar>
+                <Stack sx={{ gap: 0.5 }}>
+                  <Typography variant="subtitle1">{step.title}</Typography>
+                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                    {step.detail}
+                  </Typography>
+                </Stack>
+              </Stack>
+            </GraphicsCard>
           </motion.div>
         ))}
-      </div>
+      </Stack>
     </section>
   );
 }
 
 function PlanSkeleton() {
   return (
-    <div className="space-y-3">
+    <Stack sx={{ gap: 1.5 }}>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="glass flex animate-pulse gap-4 rounded-3xl p-4">
-          <div className="h-8 w-8 shrink-0 rounded-full bg-white/10" />
-          <div className="flex-1 space-y-2">
-            <div className="h-3 w-2/3 rounded bg-white/10" />
-            <div className="h-3 w-full rounded bg-white/5" />
-          </div>
-        </div>
+        <Skeleton key={i} variant="rounded" height={96} sx={{ borderRadius: 6 }} />
       ))}
-    </div>
+    </Stack>
   );
 }

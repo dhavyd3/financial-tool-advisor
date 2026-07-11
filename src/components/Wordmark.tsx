@@ -1,26 +1,39 @@
-/** The WealthConnect wordmark: a violet→gold growth spark + gradient type. */
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+
+/** The WealthConnect wordmark: growth-spark mark + two-tone type. */
 export function Wordmark({
-  className = "",
   size = "md",
 }: {
-  className?: string;
   size?: "sm" | "md" | "lg";
 }) {
   const dims = size === "lg" ? 34 : size === "sm" ? 22 : 28;
-  const text =
-    size === "lg" ? "text-2xl" : size === "sm" ? "text-base" : "text-xl";
+  const fontSize = size === "lg" ? 24 : size === "sm" ? 16 : 20;
+
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.25 }}>
       <Mark px={dims} />
-      <span className={`font-display font-semibold tracking-tight ${text}`}>
-        <span className="text-ink">Wealth</span>
-        <span className="text-gradient">Connect</span>
-      </span>
-    </span>
+      <Typography
+        component="span"
+        sx={{
+          fontFamily: "var(--font-archivo), sans-serif",
+          fontWeight: 600,
+          letterSpacing: "-0.02em",
+          fontSize,
+          color: "text.primary",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Wealth
+        <Box component="span" sx={{ color: "primary.main" }}>
+          Connect
+        </Box>
+      </Typography>
+    </Box>
   );
 }
 
-/** Standalone growth-spark mark (also mirrored by the generated PWA icons). */
+/** Standalone growth-spark mark (recolored to the Material 3 blue ramp). */
 export function Mark({ px = 28 }: { px?: number }) {
   return (
     <svg
@@ -33,24 +46,17 @@ export function Mark({ px = 28 }: { px?: number }) {
     >
       <defs>
         <linearGradient id="wc-g" x1="0" y1="100" x2="100" y2="0">
-          <stop offset="0" stopColor="#8B5CF6" />
-          <stop offset="1" stopColor="#F5C451" />
+          <stop offset="0" stopColor="#006397" />
+          <stop offset="1" stopColor="#92CCFF" />
         </linearGradient>
       </defs>
-      <rect width="100" height="100" rx="26" fill="#0E0A1A" />
-      <rect
-        width="100"
-        height="100"
-        rx="26"
-        fill="none"
-        stroke="rgba(255,255,255,0.10)"
-      />
+      <rect width="100" height="100" rx="26" fill="#001D31" />
       <g fill="url(#wc-g)">
         <rect x="26" y="58" width="12" height="24" rx="6" />
         <rect x="44" y="44" width="12" height="38" rx="6" />
         <rect x="62" y="28" width="12" height="54" rx="6" />
       </g>
-      <circle cx="68" cy="22" r="6" fill="#F5C451" />
+      <circle cx="68" cy="22" r="6" fill="#92CCFF" />
     </svg>
   );
 }

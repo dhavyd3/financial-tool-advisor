@@ -1,7 +1,24 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import NextLink from "next/link";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
+import Grid from "@mui/material/Grid";
+import Link from "@mui/material/Link";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+
 import { Wordmark } from "@/components/Wordmark";
-import { GlassPanel } from "@/components/GlassPanel";
+import { ContainerWrapper } from "@/components/ui/ContainerWrapper";
+import { GraphicsCard } from "@/components/ui/GraphicsCard";
 import { adminPassword, isAdmin } from "@/lib/admin/auth";
 import {
   normalizeFilter,
@@ -38,16 +55,24 @@ function fmt(iso: string | null): string {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-8 md:px-8">
-      <header className="mb-8 flex items-center justify-between">
-        <Link href="/">
-          <Wordmark size="sm" />
-        </Link>
-        <span className="text-xs uppercase tracking-widest text-muted">
-          Leads dashboard
-        </span>
-      </header>
-      {children}
+    <main>
+      <ContainerWrapper sx={{ py: { xs: 3, md: 4 } }}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: "center", justifyContent: "space-between", mb: 4 }}
+        >
+          <Link component={NextLink} href="/" sx={{ display: "inline-flex" }}>
+            <Wordmark size="sm" />
+          </Link>
+          <Typography
+            variant="caption"
+            sx={{ textTransform: "uppercase", letterSpacing: 2, color: "text.secondary" }}
+          >
+            Leads dashboard
+          </Typography>
+        </Stack>
+        {children}
+      </ContainerWrapper>
     </main>
   );
 }
@@ -55,14 +80,16 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Disabled() {
   return (
     <Shell>
-      <GlassPanel strong className="mx-auto max-w-lg p-6">
-        <h1 className="font-display text-xl font-semibold">Dashboard disabled</h1>
-        <p className="mt-3 text-[14px] leading-relaxed text-muted">
-          Set a <code className="text-ink">WC_ADMIN_PASSWORD</code> environment
-          variable to enable the private leads dashboard, then reload. Until then
-          it stays closed so no personal data can be exposed by accident.
-        </p>
-      </GlassPanel>
+      <GraphicsCard sx={{ maxWidth: 520, mx: "auto", p: { xs: 3, sm: 4 } }}>
+        <Typography variant="h4" component="h1">
+          Dashboard disabled
+        </Typography>
+        <Typography variant="body2" sx={{ color: "text.secondary", mt: 1.5 }}>
+          Set a <code>WC_ADMIN_PASSWORD</code> environment variable to enable
+          the private leads dashboard, then reload. Until then it stays closed
+          so no personal data can be exposed by accident.
+        </Typography>
+      </GraphicsCard>
     </Shell>
   );
 }
@@ -70,29 +97,33 @@ function Disabled() {
 function LoginForm({ error }: { error?: string }) {
   return (
     <Shell>
-      <GlassPanel strong className="mx-auto max-w-sm p-6">
-        <h1 className="font-display text-xl font-semibold">Client access</h1>
-        <p className="mt-2 text-[14px] leading-relaxed text-muted">
+      <GraphicsCard sx={{ maxWidth: 400, mx: "auto", p: { xs: 3, sm: 4 } }}>
+        <Typography variant="h4" component="h1">
+          Client access
+        </Typography>
+        <Typography variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
           Enter the dashboard password to view collected results.
-        </p>
-        <form action={login} className="mt-5 space-y-3">
-          <input
+        </Typography>
+        <Stack component="form" action={login} sx={{ gap: 1.5, mt: 3 }}>
+          <OutlinedInput
             type="password"
             name="password"
             autoFocus
             required
             placeholder="Password"
             aria-label="Dashboard password"
-            className="w-full rounded-2xl border border-hairline bg-white/[0.04] px-4 py-3 text-ink outline-none focus:border-violet-soft"
+            fullWidth
           />
           {error === "bad" && (
-            <p className="text-sm text-zone-risk">Wrong password. Try again.</p>
+            <Typography variant="body2" sx={{ color: "error.main" }}>
+              Wrong password. Try again.
+            </Typography>
           )}
-          <button type="submit" className="btn-gold w-full">
-            View leads →
-          </button>
-        </form>
-      </GlassPanel>
+          <Button type="submit" variant="contained" color="primary" fullWidth>
+            View leads
+          </Button>
+        </Stack>
+      </GraphicsCard>
     </Shell>
   );
 }
@@ -113,56 +144,73 @@ function StatCard({
   href: string;
 }) {
   return (
-    <Link
-      href={href}
-      className={`rounded-2xl border p-4 transition ${
-        active
-          ? "border-violet-soft bg-white/[0.06]"
-          : "border-hairline bg-white/[0.02] hover:bg-white/[0.04]"
-      }`}
+    <Card
+      elevation={0}
+      sx={{
+        borderRadius: 4,
+        border: "1px solid",
+        borderColor: active ? "primary.main" : "divider",
+        bgcolor: active ? "grey.100" : "background.paper",
+      }}
     >
-      <div className="flex items-center gap-2">
-        {color && (
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: color }}
-          />
-        )}
-        <span className="text-xs uppercase tracking-wide text-muted">
-          {label}
-        </span>
-      </div>
-      <p className="mt-1 font-display text-2xl font-semibold">{value}</p>
-    </Link>
+      <CardActionArea component={NextLink} href={href} sx={{ p: 2 }}>
+        <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+          {color && (
+            <Box
+              component="span"
+              sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: color }}
+            />
+          )}
+          <Typography
+            variant="caption"
+            sx={{ textTransform: "uppercase", letterSpacing: 1, color: "text.secondary" }}
+          >
+            {label}
+          </Typography>
+        </Stack>
+        <Typography variant="h4" sx={{ mt: 0.5, fontWeight: 600 }}>
+          {value}
+        </Typography>
+      </CardActionArea>
+    </Card>
   );
 }
 
 function OutcomeBadge({ outcome }: { outcome: LeadRow["outcome"] }) {
   const meta = OUTCOME_META[outcome];
   return (
-    <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium"
-      style={{
+    <Box
+      component="span"
+      title={meta.blurb}
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 0.75,
+        whiteSpace: "nowrap",
+        borderRadius: 100,
+        border: `1px solid ${meta.color}55`,
+        px: 1.25,
+        py: 0.25,
+        fontSize: 12,
+        fontWeight: 500,
         color: meta.color,
         backgroundColor: `${meta.color}1f`,
-        borderColor: `${meta.color}55`,
       }}
-      title={meta.blurb}
     >
-      <span
-        className="inline-block h-1.5 w-1.5 rounded-full"
-        style={{ backgroundColor: meta.color }}
+      <Box
+        component="span"
+        sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: meta.color }}
       />
       {meta.label}
-    </span>
+    </Box>
   );
 }
 
 function Cell({ value }: { value: string | null }) {
   return value ? (
-    <span className="text-ink">{value}</span>
+    <Box component="span" sx={{ color: "text.primary" }}>{value}</Box>
   ) : (
-    <span className="text-muted">—</span>
+    <Box component="span" sx={{ color: "text.secondary" }}>—</Box>
   );
 }
 
@@ -175,71 +223,86 @@ function LeadsTable({
 }) {
   if (rows.length === 0) {
     return (
-      <GlassPanel className="p-10 text-center text-muted">
-        No entries in this view yet.
-      </GlassPanel>
+      <GraphicsCard sx={{ p: 6, textAlign: "center" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          No entries in this view yet.
+        </Typography>
+      </GraphicsCard>
     );
   }
 
-  const th =
-    "whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted";
-  const td = "whitespace-nowrap px-3 py-2.5 align-top";
+  const headSx = {
+    whiteSpace: "nowrap",
+    typography: "caption",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    color: "text.secondary",
+    borderColor: "divider",
+    bgcolor: "grey.100",
+  } as const;
+  const cellSx = {
+    whiteSpace: "nowrap",
+    typography: "body2",
+    verticalAlign: "top",
+    borderColor: "divider",
+  } as const;
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-hairline">
-      <table className="min-w-full border-collapse text-sm">
-        <thead className="bg-white/[0.03]">
-          <tr>
-            <th className={th}>Date</th>
-            <th className={th}>Outcome</th>
-            <th className={th}>Full name</th>
-            <th className={th}>Phone</th>
-            <th className={th}>Email</th>
-            <th className={th}>Score</th>
-            <th className={th}>Zone</th>
+    <TableContainer
+      sx={{ borderRadius: 4, border: "1px solid", borderColor: "divider" }}
+    >
+      <Table size="small" sx={{ minWidth: 900 }}>
+        <TableHead>
+          <TableRow>
+            <TableCell sx={headSx}>Date</TableCell>
+            <TableCell sx={headSx}>Outcome</TableCell>
+            <TableCell sx={headSx}>Full name</TableCell>
+            <TableCell sx={headSx}>Phone</TableCell>
+            <TableCell sx={headSx}>Email</TableCell>
+            <TableCell sx={headSx}>Score</TableCell>
+            <TableCell sx={headSx}>Zone</TableCell>
             {questions.map((q) => (
-              <th key={q.id} className={th} title={q.prompt}>
+              <TableCell key={q.id} sx={headSx} title={q.prompt}>
                 {q.pillar}
-              </th>
+              </TableCell>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {rows.map((r) => {
             const answerById = new Map(
               r.answers.map((a) => [a.questionId, a.answer]),
             );
             return (
-              <tr
-                key={r.id}
-                className="border-t border-hairline hover:bg-white/[0.02]"
-              >
-                <td className={`${td} text-muted`}>{fmt(r.createdAt)}</td>
-                <td className={td}>
+              <TableRow key={r.id} hover>
+                <TableCell sx={{ ...cellSx, color: "text.secondary" }}>
+                  {fmt(r.createdAt)}
+                </TableCell>
+                <TableCell sx={cellSx}>
                   <OutcomeBadge outcome={r.outcome} />
-                </td>
-                <td className={td}>
+                </TableCell>
+                <TableCell sx={cellSx}>
                   <Cell value={r.fullName} />
-                </td>
-                <td className={td}>
+                </TableCell>
+                <TableCell sx={cellSx}>
                   <Cell value={r.phone} />
-                </td>
-                <td className={td}>
+                </TableCell>
+                <TableCell sx={cellSx}>
                   <Cell value={r.email} />
-                </td>
-                <td className={`${td} font-semibold`}>{r.totalScore}</td>
-                <td className={`${td} capitalize`}>{r.zone}</td>
+                </TableCell>
+                <TableCell sx={{ ...cellSx, fontWeight: 600 }}>{r.totalScore}</TableCell>
+                <TableCell sx={{ ...cellSx, textTransform: "capitalize" }}>{r.zone}</TableCell>
                 {questions.map((q) => (
-                  <td key={q.id} className={td}>
+                  <TableCell key={q.id} sx={cellSx}>
                     <Cell value={answerById.get(q.id) ?? null} />
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
 
@@ -265,57 +328,75 @@ export default async function AdminPage({
 
   return (
     <Shell>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-semibold">Collected results</h1>
-          <p className="mt-1 text-sm text-muted">
-            Everyone who finished the check. <strong className="text-ink">Leads</strong>{" "}
-            asked to improve and left contact details; <strong className="text-ink">Declined</strong>{" "}
-            saw their score and said no.
-          </p>
-        </div>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        sx={{ alignItems: { sm: "center" }, justifyContent: "space-between", gap: 2, mb: 4 }}
+      >
+        <Box>
+          <Typography variant="h3" component="h1">
+            Collected results
+          </Typography>
+          <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
+            Everyone who finished the check. <strong>Leads</strong> asked to
+            improve and left contact details; <strong>Declined</strong> saw
+            their score and said no.
+          </Typography>
+        </Box>
         <form action={logout}>
-          <button
+          <Button
             type="submit"
-            className="rounded-full border border-hairline px-4 py-2 text-sm text-muted transition hover:text-ink"
+            variant="outlined"
+            color="secondary"
+            size="small"
+            sx={{ color: "text.secondary", borderColor: "divider" }}
           >
             Log out
-          </button>
+          </Button>
         </form>
-      </div>
+      </Stack>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <Grid container spacing={1.5} sx={{ mb: 4 }}>
         {tabs.map((t) => (
-          <StatCard
-            key={t.key}
-            label={t.label}
-            value={counts[t.key]}
-            color={t.color}
-            active={filter === t.key}
-            href={t.key === "all" ? "/admin" : `/admin?filter=${t.key}`}
-          />
+          <Grid key={t.key} size={{ xs: 6, sm: 3 }}>
+            <StatCard
+              label={t.label}
+              value={counts[t.key]}
+              color={t.color}
+              active={filter === t.key}
+              href={t.key === "all" ? "/admin" : `/admin?filter=${t.key}`}
+            />
+          </Grid>
         ))}
-      </div>
+      </Grid>
 
-      <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm text-muted">
-          Showing <span className="text-ink">{rows.length}</span>{" "}
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
+      >
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          Showing <strong>{rows.length}</strong>{" "}
           {filter === "all" ? "total" : filter}
           {rows.length === 1 ? " entry" : " entries"}
-        </p>
-        <a
+        </Typography>
+        <Button
+          component="a"
           href={`/admin/export${filter === "all" ? "" : `?filter=${filter}`}`}
-          className="btn-violet px-4 py-2 text-sm"
+          variant="contained"
+          color="primary"
+          size="small"
         >
           ↓ Download CSV / Excel
-        </a>
-      </div>
+        </Button>
+      </Stack>
 
       <LeadsTable rows={rows} questions={questions} />
 
-      <p className="mt-6 text-center text-xs text-muted">
+      <Typography
+        variant="caption"
+        sx={{ display: "block", textAlign: "center", color: "text.secondary", mt: 3 }}
+      >
         Private view · contains personal data · do not share the password.
-      </p>
+      </Typography>
     </Shell>
   );
 }

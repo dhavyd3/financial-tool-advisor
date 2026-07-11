@@ -25,4 +25,9 @@ next-env.d.ts
 npm-debug.log*
 .vercel
 *.tsbuildinfo
+# Original advert (134 MB) exceeds GitHub's 100 MB limit; the web-optimized
+# copy (public/advert-web.mp4, ~5 MB) IS committed so it deploys to Vercel.
 public/ICEA advert.mp4
+# Reference screenshots dropped in for design/bug context — not app assets.
+public/referall links.png
+public/mobile error.jpeg

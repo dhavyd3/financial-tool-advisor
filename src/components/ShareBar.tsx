@@ -1,17 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ButtonBase from "@mui/material/ButtonBase";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { IconLink } from "@tabler/icons-react";
+
+import { ButtonAnimationWrapper } from "@/components/ui/ButtonAnimationWrapper";
 import {
   nativeShare,
   platformShareUrl,
   type SharePlatform,
 } from "@/lib/share";
 
-const PLATFORMS: { id: SharePlatform; label: string; color: string }[] = [
-  { id: "whatsapp", label: "WhatsApp", color: "#25D366" },
-  { id: "telegram", label: "Telegram", color: "#2AABEE" },
-  { id: "facebook", label: "Facebook", color: "#4267B2" },
-  { id: "x", label: "X", color: "#E7E7EA" },
+// Brand icons live in /public/icons (X uses the twitter badge).
+const PLATFORMS: { id: SharePlatform; label: string; icon: string }[] = [
+  { id: "whatsapp", label: "WhatsApp", icon: "/icons/whatsapp.png" },
+  { id: "telegram", label: "Telegram", icon: "/icons/telegram.png" },
+  { id: "facebook", label: "Facebook", icon: "/icons/facebook.png" },
+  { id: "x", label: "X", icon: "/icons/twitter.png" },
 ];
 
 export function ShareBar({
@@ -46,47 +55,66 @@ export function ShareBar({
     }
   };
 
+  const tileSx = {
+    borderRadius: 3,
+    border: "1px solid",
+    borderColor: "divider",
+    bgcolor: "grey.100",
+    transition: "background-color 0.2s",
+    "&:hover": { bgcolor: "grey.200" },
+  } as const;
+
   return (
-    <div>
+    <Box>
       {canNative && (
-        <button
-          type="button"
-          onClick={() => nativeShare({ title, text, url })}
-          className="btn-gold mb-3 w-full"
-        >
-          Share my Report Card
-        </button>
+        <ButtonAnimationWrapper style={{ marginBottom: 12 }}>
+          <Button
+            fullWidth
+            variant="contained"
+            color="primary"
+            onClick={() => nativeShare({ title, text, url })}
+          >
+            Share my Report Card
+          </Button>
+        </ButtonAnimationWrapper>
       )}
 
-      <div className="grid grid-cols-4 gap-2">
+      <Stack direction="row" sx={{ gap: 1 }}>
         {PLATFORMS.map((p) => (
-          <button
+          <ButtonBase
             key={p.id}
-            type="button"
+            aria-label={`Share on ${p.label}`}
             onClick={() => openPlatform(p.id)}
-            className="flex flex-col items-center gap-1.5 rounded-2xl border border-hairline bg-white/[0.04] py-3 text-[11px] text-muted transition hover:bg-white/[0.08]"
+            sx={{ ...tileSx, flex: 1, height: 52 }}
           >
-            <span
-              className="h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: p.color }}
+            <Box
+              component="img"
+              src={p.icon}
+              alt=""
+              sx={{ width: 26, height: 26, objectFit: "contain" }}
             />
-            {p.label}
-          </button>
+          </ButtonBase>
         ))}
-      </div>
+      </Stack>
 
-      <button
-        type="button"
+      <ButtonBase
         onClick={copy}
-        className="mt-2 w-full rounded-2xl border border-hairline bg-white/[0.04] py-2.5 text-sm text-ink transition hover:bg-white/[0.08]"
+        aria-label="Copy link"
+        sx={{ ...tileSx, width: 1, height: 48, gap: 1, mt: 1, color: "text.primary" }}
       >
-        {copied ? "Link copied ✓" : "Copy link"}
-      </button>
+        <IconLink size={18} />
+        <Typography variant="subtitle2">
+          {copied ? "Link copied ✓" : "Copy link"}
+        </Typography>
+      </ButtonBase>
 
-      <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
+      <Typography
+        variant="caption"
+        sx={{ display: "block", textAlign: "center", color: "text.secondary", mt: 1.5 }}
+      >
         Tapping a platform opens it with your message ready — you choose who to
         send it to. We never auto-send or access your contacts.
-      </p>
-    </div>
+      </Typography>
+    </Box>
   );
 }

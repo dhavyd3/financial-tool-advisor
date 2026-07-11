@@ -1,19 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Sora } from "next/font/google";
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import "./globals.css";
-import { NebulaBackground } from "@/components/NebulaBackground";
+import { archivo, figtree } from "@/theme/fonts";
+import { colorSchemeSelector } from "@/theme";
+import { AppTheme } from "@/components/providers/AppTheme";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
-
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-const body = Sora({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -29,7 +21,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "WealthConnect",
   },
   icons: {
@@ -46,10 +38,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0B12",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#111416" },
+  ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -58,10 +52,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="min-h-screen">
-        <NebulaBackground />
-        {children}
+    <html
+      lang="en"
+      className={`${archivo.variable} ${figtree.variable}`}
+      suppressHydrationWarning
+    >
+      <body>
+        <InitColorSchemeScript
+          attribute={colorSchemeSelector}
+          defaultMode="light"
+        />
+        <AppRouterCacheProvider>
+          <AppTheme>{children}</AppTheme>
+        </AppRouterCacheProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

@@ -5,6 +5,7 @@ import { getBundledFinanceTemplate } from "@/modules/templates/loader";
 import { generateReferralCode } from "@/modules/referral/attribution";
 import type {
   AssessmentRecord,
+  ContactDetails,
   CreateAssessmentInput,
   ReferralRecord,
   Repository,
@@ -136,6 +137,39 @@ export class FileRepository implements Repository {
     const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
     const found = all.find((a) => a.id === id);
     return found ? normalizeAssessment(found) : null;
+  }
+
+  async attachContact(
+    id: string,
+    contact: ContactDetails,
+  ): Promise<AssessmentRecord | null> {
+    return withLock(async () => {
+      const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
+      const found = all.find((a) => a.id === id);
+      if (!found) return null;
+      found.outcome = "lead";
+      found.fullName = contact.fullName;
+      found.phone = contact.phone;
+      found.email = contact.email;
+      found.contactConsentAt = contact.contactConsentAt;
+      await writeJson(ASSESSMENTS_FILE, all);
+      return normalizeAssessment(found);
+    });
+  }
+
+  async markDeclined(id: string): Promise<AssessmentRecord | null> {
+    return withLock(async () => {
+      const all = await readJson<AssessmentRecord[]>(ASSESSMENTS_FILE, []);
+      const found = all.find((a) => a.id === id);
+      if (!found) return null;
+      found.outcome = "declined";
+      found.fullName = null;
+      found.phone = null;
+      found.email = null;
+      found.contactConsentAt = null;
+      await writeJson(ASSESSMENTS_FILE, all);
+      return normalizeAssessment(found);
+    });
   }
 
   async listAssessments(): Promise<AssessmentRecord[]> {

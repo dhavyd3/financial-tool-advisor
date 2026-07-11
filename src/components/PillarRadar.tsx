@@ -8,27 +8,28 @@ import {
   PolarRadiusAxis,
   ResponsiveContainer,
 } from "recharts";
+import Box from "@mui/material/Box";
 import type { RadarDatum } from "@/modules/report/radar";
 
 /**
- * The 5-pillar radar, fully re-themed to the cosmic-glass palette (no default
- * Recharts styling). It draws itself in via Recharts' built-in animation.
+ * The 5-pillar radar, themed through MUI palette CSS variables so it re-colors
+ * instantly when the user toggles light/dark — SVG resolves the vars natively.
  */
 export function PillarRadar({ data }: { data: RadarDatum[] }) {
   return (
-    <div className="h-72 w-full lg:h-80">
+    <Box sx={{ height: { xs: 288, lg: 320 }, width: 1 }}>
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} outerRadius="70%">
           <defs>
             <linearGradient id="wc-radar-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.65} />
-              <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.12} />
+              <stop offset="0%" stopColor="var(--palette-primary-main)" stopOpacity={0.5} />
+              <stop offset="100%" stopColor="var(--palette-primary-main)" stopOpacity={0.08} />
             </linearGradient>
           </defs>
-          <PolarGrid stroke="rgba(255,255,255,0.10)" />
+          <PolarGrid stroke="var(--palette-divider)" />
           <PolarAngleAxis
             dataKey="pillar"
-            tick={{ fill: "#A1A1AA", fontSize: 12 }}
+            tick={{ fill: "var(--palette-text-secondary)", fontSize: 12 }}
           />
           <PolarRadiusAxis
             domain={[0, 20]}
@@ -38,7 +39,7 @@ export function PillarRadar({ data }: { data: RadarDatum[] }) {
           />
           <Radar
             dataKey="value"
-            stroke="#A78BFA"
+            stroke="var(--palette-primary-main)"
             strokeWidth={2}
             fill="url(#wc-radar-fill)"
             fillOpacity={1}
@@ -48,6 +49,6 @@ export function PillarRadar({ data }: { data: RadarDatum[] }) {
           />
         </RadarChart>
       </ResponsiveContainer>
-    </div>
+    </Box>
   );
 }
